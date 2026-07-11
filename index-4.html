@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cooperatives Practice Quiz | Solano County Ag Ed</title>
+<style>
+  :root{
+    --wheat:#F2EBD9;
+    --ledger:#FBF8F0;
+    --ink:#2C2A1F;
+    --co-op-green:#2F4B34;
+    --co-op-green-dk:#1E3324;
+    --grain-gold:#C08A2E;
+    --barn-red:#8C3A2B;
+    --line:#D8CDAE;
+    --correct:#3E6B4A;
+    --wrong:#8C3A2B;
+    --shadow: 0 2px 0 rgba(44,42,31,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--wheat);
+    background-image:
+      linear-gradient(var(--wheat), var(--wheat)),
+      repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(44,42,31,0.035) 39px, rgba(44,42,31,0.035) 40px);
+    color:var(--ink);
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    min-height:100vh;
+    padding: 28px 16px 60px;
+  }
+  .wrap{max-width:760px;margin:0 auto;}
+
+  header.masthead{
+    text-align:center;
+    border-bottom: 3px solid var(--co-op-green);
+    padding-bottom:14px;
+    margin-bottom:22px;
+  }
+  header.masthead .eyebrow{
+    font-family: 'Courier New', monospace;
+    letter-spacing:.18em;
+    font-size:11px;
+    color:var(--co-op-green-dk);
+    text-transform:uppercase;
+  }
+  header.masthead h1{
+    font-family: 'Iowan Old Style', Georgia, 'Times New Roman', serif;
+    font-weight:700;
+    font-size:clamp(28px,5vw,42px);
+    margin:6px 0 2px;
+    color:var(--co-op-green-dk);
+    letter-spacing:.01em;
+  }
+  header.masthead .sub{
+    font-size:14px;
+    color:#5b5842;
+    font-style:italic;
+  }
+
+  .card{
+    background:var(--ledger);
+    border:1px solid var(--line);
+    border-radius:3px;
+    box-shadow: var(--shadow);
+    padding:24px;
+    margin-bottom:18px;
+  }
+
+  /* ---- SETUP SCREEN ---- */
+  h2.section-title{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.12em;
+    color:var(--co-op-green-dk);
+    border-bottom:1px solid var(--line);
+    padding-bottom:8px;
+    margin:0 0 14px;
+  }
+  .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+  @media (max-width:520px){.mode-grid{grid-template-columns:1fr;}}
+  .mode-btn{
+    border:1.5px solid var(--co-op-green);
+    background:var(--ledger);
+    color:var(--co-op-green-dk);
+    padding:16px 14px;
+    border-radius:3px;
+    font-family:inherit;
+    font-size:15px;
+    text-align:left;
+    cursor:pointer;
+    transition:all .12s ease;
+  }
+  .mode-btn strong{display:block;font-size:16px;margin-bottom:3px;}
+  .mode-btn small{color:#6b6850;font-style:italic;}
+  .mode-btn:hover{background:var(--co-op-green);color:#fff;}
+  .mode-btn:hover small{color:#e7e4d4;}
+  .mode-btn.active{background:var(--co-op-green);color:#fff;}
+  .mode-btn.active small{color:#e7e4d4;}
+
+  .section-picker{display:none;}
+  .section-picker.show{display:block;}
+  .sec-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .sec-chip{
+    border:1px solid var(--line);
+    background:#fff;
+    padding:7px 12px;
+    border-radius:20px;
+    font-size:13px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .sec-chip.on{background:var(--grain-gold);border-color:var(--grain-gold);color:#fff;}
+  .type-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .type-chip{
+    border:1px solid var(--co-op-green);
+    background:#fff;
+    color:var(--co-op-green-dk);
+    padding:6px 12px;
+    border-radius:3px;
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    cursor:pointer;
+  }
+  .type-chip.on{background:var(--co-op-green);color:#fff;}
+
+  .count-line{font-size:13px;color:#6b6850;margin-bottom:14px;}
+  .count-line b{color:var(--co-op-green-dk);}
+
+  .start-btn{
+    width:100%;
+    background:var(--barn-red);
+    color:#fff;
+    border:none;
+    padding:15px;
+    font-family:inherit;
+    font-size:16px;
+    font-weight:700;
+    letter-spacing:.03em;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  .start-btn:hover{background:#742f22;}
+  .start-btn:disabled{background:#b7ac8c;cursor:not-allowed;}
+
+  /* ---- QUIZ SCREEN ---- */
+  .quiz-header{
+    display:flex;justify-content:space-between;align-items:center;
+    font-family:'Courier New',monospace;
+    font-size:12px;
+    color:#6b6850;
+    margin-bottom:10px;
+  }
+  .progress-track{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:20px;}
+  .progress-fill{height:100%;background:var(--co-op-green);width:0%;transition:width .25s ease;}
+
+  .tag-row{display:flex;gap:8px;margin-bottom:10px;}
+  .tag{
+    font-family:'Courier New',monospace;
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    background:#efe8d2;
+    color:var(--co-op-green-dk);
+    padding:3px 8px;
+    border-radius:2px;
+    border:1px solid var(--line);
+  }
+
+  .q-text{font-size:18px;line-height:1.5;margin:6px 0 18px;color:var(--ink);}
+
+  .choices{display:flex;flex-direction:column;gap:10px;}
+  .choice{
+    display:flex;align-items:center;gap:12px;
+    border:1.5px solid var(--line);
+    background:#fff;
+    padding:13px 14px;
+    border-radius:3px;
+    cursor:pointer;
+    font-size:15px;
+    transition:border-color .1s ease, background .1s ease;
+  }
+  .choice:hover{border-color:var(--co-op-green);}
+  .choice .letter{
+    font-family:'Courier New',monospace;
+    font-weight:700;
+    color:var(--co-op-green);
+    width:20px;
+  }
+  .choice.selected{border-color:var(--grain-gold);background:#FBF3E1;}
+  .choice.correct{border-color:var(--correct);background:#E9F2EA;}
+  .choice.correct .letter{color:var(--correct);}
+  .choice.wrong{border-color:var(--wrong);background:#F6E9E6;}
+  .choice.wrong .letter{color:var(--wrong);}
+  .choice.disabled{cursor:default;}
+
+  .feedback{
+    margin-top:16px;padding:14px 16px;border-radius:3px;
+    font-size:14px;line-height:1.5;
+    display:none;
+  }
+  .feedback.show{display:block;}
+  .feedback.correct-fb{background:#E9F2EA;border:1px solid var(--correct);color:#274a30;}
+  .feedback.wrong-fb{background:#F6E9E6;border:1px solid var(--wrong);color:#5f2a1f;}
+  .feedback .src{
+    display:block;margin-top:6px;font-family:'Courier New',monospace;font-size:12px;
+    text-transform:uppercase;letter-spacing:.05em;opacity:.85;
+  }
+
+  .nav-row{display:flex;justify-content:flex-end;margin-top:20px;}
+  .next-btn{
+    background:var(--co-op-green);color:#fff;border:none;
+    padding:11px 22px;border-radius:3px;font-family:inherit;font-size:14px;
+    font-weight:700;cursor:pointer;display:none;
+  }
+  .next-btn.show{display:inline-block;}
+  .next-btn:hover{background:var(--co-op-green-dk);}
+
+  /* ---- RESULTS SCREEN ---- */
+  .results-hero{text-align:center;padding:10px 0 20px;}
+  .results-hero .big-score{
+    font-family:'Courier New',monospace;
+    font-size:56px;font-weight:700;color:var(--co-op-green-dk);
+  }
+  .results-hero .big-score span{font-size:26px;color:#8a8564;}
+  .results-hero .label{font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:#6b6850;margin-top:4px;}
+
+  .miss-table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .miss-table th{
+    text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;
+    color:#6b6850;border-bottom:2px solid var(--co-op-green);padding:6px 8px;
+  }
+  .miss-table td{
+    padding:9px 8px;border-bottom:1px solid var(--line);font-size:13.5px;vertical-align:top;
+  }
+  .miss-table tr:hover td{background:#F5F0DF;}
+  .book-pill{
+    display:inline-block;font-family:'Courier New',monospace;font-size:11px;
+    background:var(--co-op-green);color:#fff;padding:2px 7px;border-radius:2px;
+  }
+
+  .breakdown{margin-top:22px;}
+  .bd-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px;}
+  .bd-label{width:150px;flex-shrink:0;color:#4a4834;}
+  .bd-bar-track{flex:1;background:var(--line);height:14px;border-radius:2px;overflow:hidden;}
+  .bd-bar-fill{height:100%;background:var(--grain-gold);}
+  .bd-frac{width:44px;text-align:right;font-family:'Courier New',monospace;font-size:12px;color:#6b6850;}
+
+  .action-row{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;}
+  .action-row button{
+    flex:1;min-width:140px;
+    padding:12px;border-radius:3px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  .btn-primary{background:var(--barn-red);color:#fff;border:none;}
+  .btn-primary:hover{background:#742f22;}
+  .btn-secondary{background:transparent;color:var(--co-op-green-dk);border:1.5px solid var(--co-op-green);}
+  .btn-secondary:hover{background:var(--co-op-green);color:#fff;}
+
+  footer{text-align:center;font-size:11px;color:#9a9578;margin-top:24px;font-family:'Courier New',monospace;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="eyebrow">Solano County Agricultural Education</div>
+    <h1>The Cooperatives Ledger</h1>
+    <div class="sub">Practice quiz &middot; Cooperatives in Agriculture question bank</div>
+  </header>
+
+  <!-- SETUP SCREEN -->
+  <div id="setup-screen" class="card">
+    <h2 class="section-title">1 &mdash; Choose your practice mode</h2>
+    <div class="mode-grid">
+      <button class="mode-btn active" data-mode="all">
+        <strong>All Questions</strong>
+        <small id="all-count-label">Quiz on the entire bank</small>
+      </button>
+      <button class="mode-btn" data-mode="section">
+        <strong>By Section</strong>
+        <small>Pick specific book sections</small>
+      </button>
+    </div>
+
+    <div id="section-picker" class="section-picker">
+      <h2 class="section-title">2 &mdash; Select sections</h2>
+      <div class="sec-list" id="sec-list"></div>
+    </div>
+
+    <h2 class="section-title" style="margin-top:18px;">Question types</h2>
+    <div class="type-list" id="type-list"></div>
+
+    <div class="count-line" id="count-line"></div>
+    <button class="start-btn" id="start-btn">Start Quiz</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="card hidden">
+    <div class="quiz-header">
+      <span id="q-position">Question 1 of 20</span>
+      <span id="q-score">Score: 0/0</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+
+    <div class="tag-row">
+      <span class="tag" id="tag-type">TYPE</span>
+      <span class="tag" id="tag-book">BOOK</span>
+    </div>
+
+    <div class="q-text" id="q-text"></div>
+    <div class="choices" id="choices"></div>
+
+    <div class="feedback" id="feedback">
+      <div id="feedback-text"></div>
+      <span class="src" id="feedback-src"></span>
+    </div>
+
+    <div class="nav-row">
+      <button class="next-btn" id="next-btn">Next Question &rarr;</button>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results-screen" class="card hidden">
+    <div class="results-hero">
+      <div class="big-score"><span id="score-num">0</span><span>/<span id="score-total">0</span></span></div>
+      <div class="label" id="score-pct">0% correct</div>
+    </div>
+
+    <div id="miss-section">
+      <h2 class="section-title">Missed Questions &mdash; by Section</h2>
+      <table class="miss-table" id="miss-table">
+        <thead><tr><th>Section</th><th>Question</th><th>Correct Answer</th></tr></thead>
+        <tbody id="miss-body"></tbody>
+      </table>
+    </div>
+
+    <div class="breakdown">
+      <h2 class="section-title">Accuracy by Section</h2>
+      <div id="breakdown-body"></div>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-primary" id="review-missed-btn">Retry Missed Questions</button>
+      <button class="btn-secondary" id="restart-btn">New Quiz Setup</button>
+    </div>
+  </div>
+
+  <footer>317 unique questions sourced from the Cooperatives in Agriculture test bank (2004&ndash;2025) &middot; EFC / CIA / 101</footer>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 1, "type": "tf", "q": "Progress payments are intended to provide a flow of money to the cooperative for the sale of their members' crop.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "28"}, {"id": 2, "type": "tf", "q": "The first American cooperative is believed to be the Philadelphia Contributionship for the Insurance of Houses from Loss of Fire, formed in 1752.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "8"}, {"id": 3, "type": "tf", "q": "Limited competition by producers results in a natural balance between supply and demand.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "2", "page": "2"}, {"id": 4, "type": "tf", "q": "A partnership type business can continue to operate, without first reorganizing, when one or more of the partners die or wants out of the business.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "2", "page": "4"}, {"id": 5, "type": "tf", "q": "Over a 50-year period, thousands of farm cooperatives were formed through the sponsorship of different organizations, which included the National Farmers Union.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "9"}, {"id": 6, "type": "tf", "q": "The California Walnut Growers Association was founded in Los Angeles in 1912 as a federated cooperative.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "26"}, {"id": 7, "type": "tf", "q": "Topco's is a wholesale cooperative whose members are small to medium sized grocery store chains.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "44"}, {"id": 8, "type": "tf", "q": "In addition to taking physical possession of their members' harvest, bargaining cooperatives typically do not own trucks and warehouses.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "15"}, {"id": 9, "type": "tf", "q": "All businesses require \"capital\" to operate. Capital comes primarily from investment by business owners and borrowing from lending institutions or other individuals.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "3"}, {"id": 10, "type": "tf", "q": "\"Bargaining power\" is a term that refers to the ability to influence the outcome of the price making process.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "15"}, {"id": 11, "type": "tf", "q": "An investor-owned firm (IOF) is not a legal entity.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "9"}, {"id": 12, "type": "tf", "q": "Agricultural cooperatives are limited to bona fide farmers, producers and wholesalers.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "17"}, {"id": 13, "type": "tf", "q": "The relationship a cooperative and its members have often depends on the type of services performed.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "1", "page": "21"}, {"id": 14, "type": "tf", "q": "The main sources of facility loans to agricultural cooperatives are CoBank, commercial banks, and insurance companies.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "9", "page": "31"}, {"id": 15, "type": "tf", "q": "Farm Credit System banks raise their loanable funds by selling bonds and notes in capital markets.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "9", "page": "55"}, {"id": 16, "type": "tf", "q": "A major element of the Farm Credit System is CoBank, ACB.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "9", "page": "21"}, {"id": 17, "type": "tf", "q": "One factor determining cooperative structure is the size of the area served. Cooperatives are categorized as \"local,\" \"sectional,\" or \"regional.\"", "choices": ["True", "False"], "correct": "False", "book": "101", "section": "4", "page": "39"}, {"id": 18, "type": "tf", "q": "Members need not re-examine their cooperative's purpose if members don't want to use it.", "choices": ["True", "False"], "correct": "False", "book": "101", "section": "1", "page": "47"}, {"id": 19, "type": "tf", "q": "A resurgence in cooperative value-added processing of commodities is being fueled by a system of direct investment called transferable delivery rights.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "5", "page": "58"}, {"id": 20, "type": "tf", "q": "Cooperatives can treat margins just as non-cooperative firms treat earnings, by putting them into an unallocated reserve and paying corporate income tax.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "5", "page": "67"}, {"id": 21, "type": "mc", "q": "The Internal Revenue Code requires that _____ percent of the patronage refund be paid in cash.", "choices": ["20", "25", "30", "None of the above"], "correct": "20", "book": "CIA", "section": "8", "page": "17"}, {"id": 22, "type": "mc", "q": "The statement \"Cooperation Among Cooperatives\" was adopted by the International Cooperative Alliance in ______.", "choices": ["1892", "1912", "1944", "1966"], "correct": "1966", "book": "CIA", "section": "11", "page": "18"}, {"id": 23, "type": "mc", "q": "Today, there are about 8,334 credit unions in the United States with combined assets of:", "choices": ["$229 billion", "$441 billion", "$761 billion", "None of the above"], "correct": "$761 billion", "book": "CIA", "section": "11", "page": "57"}, {"id": 24, "type": "mc", "q": "The individually owned business is more prevalent in ____________ than in any other segment of our economy.", "choices": ["Health Care", "Farming", "Grocery Stores", "All of the above"], "correct": "Farming", "book": "CIA", "section": "8", "page": "5"}, {"id": 25, "type": "mc", "q": "Although cooperative stock signifies ownership, it usually represents one vote per member regardless of the amount of stock an owner holds. The stock usually carries a fixed rate of return not to exceed _____ percent.", "choices": ["8", "10", "12", "15"], "correct": "8", "book": "CIA", "section": "11", "page": "10"}, {"id": 26, "type": "mc", "q": "Two important classifications of regional cooperatives are based entirely on the makeup of their membership. These classifications are ____________ or ____________.", "choices": ["National or Mixed", "State or National", "Federated or Centralized", "None of the above"], "correct": "Federated or Centralized", "book": "CIA", "section": "4", "page": "22"}, {"id": 27, "type": "mc", "q": "Cooperatives are leaders in other non-farming industries including ______________.", "choices": ["Outdoor goods and recreation", "Lodging", "Hospital and pharmacy supplies", "All of the above"], "correct": "All of the above", "book": "101", "section": "6", "page": "18"}, {"id": 28, "type": "mc", "q": "The development of the Farm Credit System started with:", "choices": ["The Agricultural Credit Act of 1910", "The Federal Farm Loan Act of 1916", "The Federal Intermediate Credit Act", "The Federal Land Bank Act"], "correct": "The Federal Farm Loan Act of 1916", "book": "EFC", "section": "7", "page": "37"}, {"id": 29, "type": "mc", "q": "In a cooperative, the payout of revolving funds to members is authorized by:", "choices": ["The manager of the cooperative", "A vote of the members", "The bylaws", "The Board of Directors"], "correct": "The Board of Directors", "book": "EFC", "section": "5", "page": "24"}, {"id": 30, "type": "mc", "q": "Which of the following statements are associated with a farm supply cooperative?", "choices": ["Relatively few of these types of cooperatives in California", "Makes use of volume discounts and acquisition opportunities", "Both A and B", "None of the above"], "correct": "Both A and B", "book": "EFC", "section": "4", "page": "17"}, {"id": 31, "type": "mc", "q": "Which of the following is NOT allowed by pooling?", "choices": ["Individual identification of a member's product", "Quality differentials", "Averaging the cost of handling", "Grower returns equalized by commodity grade"], "correct": "Individual identification of a member's product", "book": "EFC", "section": "5", "page": "27"}, {"id": 32, "type": "mc", "q": "Today, rural and urban residents use cooperatives to acquire such services as:", "choices": ["Housing", "Credit and other financial services", "Telecommunications", "All of the above"], "correct": "All of the above", "book": "101", "section": "1", "page": "7"}, {"id": 33, "type": "mc", "q": "A Marketing Contract assures that a cooperative will:", "choices": ["Receive all that its members grow and pay the members an equitable price", "Maintain a uniform supply and receive only member products", "Have a uniform supply of the commodity, and accept and sell all of the commodity delivered", "Receive all of a member's commodity and process and sell on the best market available"], "correct": "Have a uniform supply of the commodity, and accept and sell all of the commodity delivered", "book": "EFC", "section": "5", "page": "27"}, {"id": 34, "type": "mc", "q": "Which is considered an economic ill the American private free enterprise system can suffer from?", "choices": ["Overproduction & underproduction", "Inflation & recession", "Severe underemployment & abusive practices", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "1", "page": "7"}, {"id": 35, "type": "mc", "q": "The fundamental reason for forming an agricultural cooperative is:", "choices": ["Reducing member state and federal tax burden", "Limiting government restrictions", "A sufficiently urgent economic need", "None of the above"], "correct": "A sufficiently urgent economic need", "book": "EFC", "section": "1", "page": "10"}, {"id": 36, "type": "match", "q": "A financial plan to estimate receipts and expenses", "choices": ["Agent", "Budget", "Net Worth", "Principal"], "correct": "Budget", "book": "EFC", "section": "5", "page": "46"}, {"id": 37, "type": "match", "q": "Amount by which assets exceed liabilities", "choices": ["Agent", "Budget", "Net Worth", "Principal"], "correct": "Net Worth", "book": "EFC", "section": "5", "page": "47"}, {"id": 38, "type": "match", "q": "The earnings on an investment, such as interest or dividends", "choices": ["Agent", "Budget", "Net Worth", "Principal", "Return"], "correct": "Return", "book": "EFC", "section": "5", "page": "48"}, {"id": 39, "type": "match", "q": "A person or firm authorized to act on behalf of another", "choices": ["Agent", "Budget", "Net Worth", "Principal"], "correct": "Agent", "book": "EFC", "section": "5", "page": "46"}, {"id": 40, "type": "match", "q": "The face amount of debt", "choices": ["Agent", "Budget", "Net Worth", "Principal"], "correct": "Principal", "book": "EFC", "section": "5", "page": "47"}, {"id": 41, "type": "match", "q": "Created by the United States Congress in 1978", "choices": ["Agricultural Council of California", "National Council of Farmer Cooperatives", "National Cooperative Business Association", "National Cooperative Bank"], "correct": "National Cooperative Bank", "book": "EFC", "section": "11", "page": "41"}, {"id": 42, "type": "match", "q": "Organized in 1919 as a private trade organization", "choices": ["Agricultural Council of California", "National Council of Farmer Cooperatives", "National Cooperative Business Association", "National Cooperative Bank"], "correct": "Agricultural Council of California", "book": "EFC", "section": "11", "page": "40"}, {"id": 43, "type": "match", "q": "Sponsors highly specialized, up-to-date education for directors of member cooperatives", "choices": ["Agricultural Council of California", "National Council of Farmer Cooperatives", "National Cooperative Business Association", "National Cooperative Bank"], "correct": "National Council of Farmer Cooperatives", "book": "EFC", "section": "11", "page": "40"}, {"id": 44, "type": "match", "q": "Located at 1225 H Street, Sacramento, California", "choices": ["Agricultural Council of California", "National Council of Farmer Cooperatives", "National Cooperative Business Association", "National Cooperative Bank"], "correct": "Agricultural Council of California", "book": "EFC", "section": "11", "page": "Front Cover"}, {"id": 45, "type": "match", "q": "Founded in 1916 and is a trade association which represents cooperatives in all industries", "choices": ["Agricultural Council of California", "National Council of Farmer Cooperatives", "National Cooperative Business Association", "National Cooperative Bank"], "correct": "National Cooperative Business Association", "book": "EFC", "section": "11", "page": "41"}, {"id": 46, "type": "math", "q": "Hugh Mooney purchased $21,500 worth of beef supplies from his supply cooperative last year. At the end of the year, he received a cash patronage refund of $2,580. What percent of this year's purchase did that amount represent?", "choices": ["7.54%", "7.33%", "12%", "None of the above"], "correct": "12%", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 47, "type": "math", "q": "As a member of a fruit marketing cooperative, Fred Jones delivered 200 tons of apricots to his cooperative. Seventy percent (70%) was sold as fresh fruit netting $240 per ton; twenty percent (20%) was sold for canning, netting $180 per ton; and ten percent (10%) was sold for drying, netting $100 per ton. If the cooperative retains six percent (6%) of all sales for its revolving fund, what did the member receive in cash for the season?", "choices": ["$40,232", "$42,800", "$45,872", "None of the above"], "correct": "$40,232", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 48, "type": "math", "q": "Using Fred Jones's apricot delivery above, what will be his equity in the revolving fund for that year?", "choices": ["$2,413.92", "$2,568.00", "$2,752.32", "None of the above"], "correct": "$2,568.00", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 49, "type": "math", "q": "Your neighbors, who do not belong to a cooperative, marketed their fruit crop through a broker and received $783,000 or $9.00 per box. As a member of a cooperative, you received 3 percent more per box and your total payment was $834,300. How many boxes of fruit did you market?", "choices": ["80,000", "90,000", "100,000", "190,000"], "correct": "90,000", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 50, "type": "math", "q": "A purchasing cooperative paid a patronage refund of $5,100 to a farmer who had a $52,000 volume of business in the year with the cooperative. What percent of savings does this refund represent?", "choices": ["2.4%", "5.6%", "9.80%", "10.6%"], "correct": "9.80%", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 51, "type": "tf", "q": "Cooperative earnings used to pay dividends on equity are only subject to taxation on the recipient level.", "choices": ["True", "False"], "correct": "False", "book": "101", "section": "8", "page": "59"}, {"id": 52, "type": "tf", "q": "There is no universally accepted definition of a cooperative.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "1", "page": "1"}, {"id": 53, "type": "tf", "q": "Many agribusiness firms employ a credit manager, who should have a thorough knowledge of members' monetary needs and earnings, and of sound financial procedures.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "8", "page": "68"}, {"id": 54, "type": "tf", "q": "A marketing pool eliminates the need for separate accounting and handling of each member's lot after the initial grading and pooling.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "27"}, {"id": 55, "type": "tf", "q": "All cooperatives adhere to the \"one member, one vote\" rule.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "4", "page": "5"}, {"id": 56, "type": "tf", "q": "Cooperatives flourished during the three decades from 1890 to 1920. As many as 14,000 farm cooperatives were operating by the end of the period.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "3", "page": "6"}, {"id": 57, "type": "tf", "q": "Retains are always in proportion to a member's patronage of the cooperative.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "24"}, {"id": 58, "type": "tf", "q": "Patronage-based sources of equity can be used for at least four purposes: cash refunds, qualified retained patronage allocations, nonqualified retained patronage allocations, and unallocated reserves.", "choices": ["True", "False"], "correct": "True", "book": "101", "section": "8", "page": "63"}, {"id": 59, "type": "tf", "q": "As owners/members, cooperative members do not have any control over the activities of the cooperative.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "5"}, {"id": 60, "type": "tf", "q": "Agribusiness offers job opportunities for millions of agricultural graduates.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "66"}, {"id": 61, "type": "tf", "q": "The fundamental reasons for forming a cooperative are the same today as they were 200 years ago.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "10"}, {"id": 62, "type": "tf", "q": "Cooperatives usually engage in one of four basic functions: marketing, bargaining, supply or service.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "7"}, {"id": 63, "type": "tf", "q": "A marketing pool includes accounting and commodity handling practices to combine crops delivered from the members under the centralized control of the cooperative's management.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "27"}, {"id": 64, "type": "tf", "q": "Cooperatives can make profit for themselves in certain instances.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "35"}, {"id": 65, "type": "tf", "q": "Blue Diamond is a cooperative famous for selling almonds.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "18"}, {"id": 66, "type": "mc", "q": "Which is a primary way for producers to provide equity to their cooperative?", "choices": ["Direct investment by members", "Non-stock options", "Single tax breaks by members", "All of the above"], "correct": "Direct investment by members", "book": "EFC", "section": "6", "page": "46"}, {"id": 67, "type": "mc", "q": "In terms of membership type, cooperatives are designated as:", "choices": ["Centralized", "Regional", "National", "None of the above"], "correct": "Centralized", "book": "EFC", "section": "4", "page": "13"}, {"id": 68, "type": "mc", "q": "In the eyes of the law, a corporation:", "choices": ["Cannot enter into contracts and also own land", "Must pay dividends", "Has to maintain at least 13 directors on the Board of Directors", "Exists as a person"], "correct": "Exists as a person", "book": "EFC", "section": "2", "page": "4"}, {"id": 69, "type": "mc", "q": "What factors are involved in a capital revolving fund?", "choices": ["The total amount of capital required", "The volume marketed or purchased", "The amount withheld per unit", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "5", "page": "25"}, {"id": 70, "type": "mc", "q": "Cooperatives in California succeed in general because of:", "choices": ["Good planning and strong management", "Strong membership and sound operating policies", "Both A & B", "None of the above"], "correct": "Both A & B", "book": "EFC", "section": "1", "page": "30"}, {"id": 71, "type": "mc", "q": "Cooperative income derived from non-member or non-patronage business is becoming an increasingly important source of:", "choices": ["Equity Capital", "Per unit retains", "Value added services", "Dividends"], "correct": "Equity Capital", "book": "EFC", "section": "4", "page": "25"}, {"id": 72, "type": "mc", "q": "Formed in 1971, Pacific Coast Producers is:", "choices": ["The premier supplier of high-quality private label products", "Headquartered in Lodi, California", "Home to 160 members", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "3", "page": "30"}, {"id": 73, "type": "mc", "q": "As cooperatives grow larger, the members:", "choices": ["Take their own product elsewhere to get a better price", "Can lose their sense of connection and ownership", "Withdraw their patronage refunds", "None of the above"], "correct": "Can lose their sense of connection and ownership", "book": "EFC", "section": "4", "page": "29"}, {"id": 74, "type": "mc", "q": "To more nearly tailor production to plant capacity and consumer preferences, cooperatives are:", "choices": ["Purchasing some produce from non-members", "Doing more market research", "Advertising and using brand names", "Adopting rigid membership requirements"], "correct": "Adopting rigid membership requirements", "book": "EFC", "section": "4", "page": "29"}, {"id": 75, "type": "mc", "q": "Defined cooperative associations which are eligible to borrow from a Bank for Cooperatives:", "choices": ["The Agricultural Marketing Act", "The California Marketing Act", "The Cooperative Marketing Act", "None of the above"], "correct": "The Agricultural Marketing Act", "book": "EFC", "section": "7", "page": "34"}, {"id": 76, "type": "mc", "q": "Refers exclusively to marketing functions of farmers' cooperatives and does not include purchasing or service functions:", "choices": ["The Robinson-Patman Act", "The Cooperative Marketing Act", "The Capper-Volstead Act", "The Agricultural Marketing Act"], "correct": "The Capper-Volstead Act", "book": "EFC", "section": "7", "page": "33"}, {"id": 77, "type": "mc", "q": "In the list below, which is NOT a function of the Agricultural Council of California:", "choices": ["Conducts education programs for youth", "Works in state legislation affecting agriculture", "Conducts education programs for its members", "Assists its members to stabilize markets"], "correct": "Conducts education programs for youth", "book": "EFC", "section": "7", "page": "40"}, {"id": 78, "type": "mc", "q": "Cooperatives resemble other businesses. They have similar _________", "choices": ["Physical facilities", "Perform similar functions", "Follow sound business practices", "All of the above"], "correct": "All of the above", "book": "101", "section": "1", "page": "1"}, {"id": 79, "type": "mc", "q": "History suggests that the initial structured business in the US was the Philadelphia Contribution for the Insurance of Houses, established in 1752. The organizer of this business was:", "choices": ["Benjamin Franklin", "Thomas Jefferson", "John Quincy Adams", "None of the above"], "correct": "Benjamin Franklin", "book": "101", "section": "3", "page": "3"}, {"id": 80, "type": "math", "q": "At the end of the fiscal year, a farmer learned that his net income on his orchard enterprise would be $85,000 plus a patronage refund of $3,750, which his cooperative would send to him. If his revolving fund payment for that year is equal to 9.5% of those earnings, what will his total income be for the year?", "choices": ["$97,181.25", "$88,750.00", "$93,075.76", "None of the above"], "correct": "$97,181.25", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 81, "type": "math", "q": "Mr. Goodfarmer is a grower in Fresno who manages 140 acres of apples. If the average yield of his crop is 2.4 tons/acre, and his cooperative paid him $0.81 per pound, what was his gross income for his crop?", "choices": ["$352,640", "$532,800", "$544,320", "None of the above"], "correct": "$544,320", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 82, "type": "math", "q": "The advertising budget for your cooperative is $225,000. If your share of the advertising budget is 0.075%, how many tons of fruit must you deliver to pay your share if the cooperative holds out $3 per ton for advertising?", "choices": ["1,000,000 tons", "5,625 tons", "16,905 tons", "None of the above"], "correct": "5,625 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 83, "type": "math", "q": "In your marketing cooperative with a total membership of 300 members, the bylaws allow one vote per member, plus one vote for each 15 tons of produce marketed. In a year when you marketed 3% of the total tonnage, the cooperative announced that every member voted and the total vote amount was 2,300 votes. How many votes were you allowed to cast?", "choices": ["50 votes", "61 votes", "70 votes", "None of the above"], "correct": "61 votes", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 84, "type": "math", "q": "A pear grower sold his crop on the open market for $960 per ton. He later discovered that his neighbor, who sold his crop through his marketing cooperative, received 10% more per ton. If the cooperative member sold 12 fewer tons than the grower sold on the open market and still received a check for $221,760, how many tons did the pear grower sell on the open market?", "choices": ["210 tons", "222 tons", "231 tons", "None of the above"], "correct": "222 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 85, "type": "tf", "q": "Farm Credit Institutions are governed by boards of directors elected by stockholders who are the member-borrowers, though federal law requires at least one director be chosen from outside the system.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "9", "page": "—"}, {"id": 86, "type": "tf", "q": "Most anthropologists believe that civilization is actually an in-growth of agriculture.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 87, "type": "tf", "q": "When starting a new cooperative, the Articles of Incorporation must be filed with the Secretary of State and the State Department of Food and Agriculture.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "7", "page": "—"}, {"id": 88, "type": "tf", "q": "Approximately 55.7 percent of the cooperative members are in purchasing (supply) cooperatives in the United States.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "1", "page": "—"}, {"id": 89, "type": "tf", "q": "Founded in 1921 as the Minneapolis Cooperative Creameries Association, Land O' Lakes has developed a major national presence as a producer of dairy products.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "3", "page": "—"}, {"id": 90, "type": "tf", "q": "The Pacific Coast Producers (PCP) cooperative was formed in 1871, and processes and cans apricots, peaches, pears and tomatoes.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "3", "page": "—"}, {"id": 91, "type": "tf", "q": "The American Private Enterprise system is based on the government's willingness to provide leadership to individuals and businesses.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 92, "type": "tf", "q": "The Farm Credit System now consists of the Farm Credit Banks, the Agricultural Credit Bank and 203 local associations.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "9", "page": "—"}, {"id": 93, "type": "mc", "q": "What groups of people are involved in the operation of a cooperative?", "choices": ["Members", "Directors", "Managers and Staff", "All of the above"], "correct": "All of the above", "book": "CIA", "section": "1", "page": "—"}, {"id": 94, "type": "mc", "q": "Which is NOT a general type of capital reserve?", "choices": ["Reserves to meet a poor business year", "Reserves used for a large planned outlay", "Reserves used as a revolving fund", "None of the above"], "correct": "Reserves used as a revolving fund", "book": "EFC", "section": "5", "page": "—"}, {"id": 95, "type": "mc", "q": "Congress passed the Taylor Grazing Act to establish districts for grazing livestock in what year?", "choices": ["1903", "1917", "1934", "1951"], "correct": "1934", "book": "CIA", "section": "6", "page": "—"}, {"id": 96, "type": "mc", "q": "Which is NOT a government agency or private service organization that a producer cooperative would likely come in contact with?", "choices": ["Agricultural Council of California", "The Farm Credit Council", "The Farmer Monopoly Association", "The National Cooperative Business Association"], "correct": "The Farmer Monopoly Association", "book": "CIA", "section": "1", "page": "—"}, {"id": 97, "type": "mc", "q": "Which of the following is a primary way for producers to provide equity to their cooperative:", "choices": ["Non-stock options", "Single tax breaks by members", "Per-unit retains", "None of the above"], "correct": "Per-unit retains", "book": "EFC", "section": "5", "page": "—"}, {"id": 98, "type": "mc", "q": "What is the single most important step before starting any type of agricultural cooperative?", "choices": ["Determine if there is an economic need", "Locate potential members", "Develop a common goal", "Elect a Board of Directors"], "correct": "Determine if there is an economic need", "book": "EFC", "section": "1", "page": "—"}, {"id": 99, "type": "match", "q": "The sale of goods to retailers rather than directly to consumers.", "choices": ["Return", "Patronage", "Wholesale", "Statute", "Merger"], "correct": "Wholesale", "book": "EFC", "section": "5", "page": "—"}, {"id": 100, "type": "match", "q": "The earnings on an investment.", "choices": ["Return", "Patronage", "Wholesale", "Statute", "Merger"], "correct": "Return", "book": "EFC", "section": "5", "page": "—"}, {"id": 101, "type": "match", "q": "A combination of two or more business enterprises into a single enterprise.", "choices": ["Return", "Patronage", "Wholesale", "Statute", "Merger"], "correct": "Merger", "book": "EFC", "section": "5", "page": "—"}, {"id": 102, "type": "match", "q": "The commerce done with the members of a cooperative.", "choices": ["Return", "Patronage", "Wholesale", "Statute", "Merger"], "correct": "Patronage", "book": "EFC", "section": "5", "page": "—"}, {"id": 103, "type": "match", "q": "An enactment made by a legislature and expressed in a formal document.", "choices": ["Return", "Patronage", "Wholesale", "Statute", "Merger"], "correct": "Statute", "book": "EFC", "section": "5", "page": "—"}, {"id": 104, "type": "match", "q": "Sunkist Growers, Inc. — founding year", "choices": ["1923", "1910", "1912", "1917", "1893"], "correct": "1893", "book": "EFC", "section": "3", "page": "—"}, {"id": 105, "type": "match", "q": "Blue Diamond Growers — founding year", "choices": ["1923", "1910", "1912", "1917", "1893"], "correct": "1910", "book": "EFC", "section": "3", "page": "—"}, {"id": 106, "type": "match", "q": "Sunsweet Growers Inc. — founding year", "choices": ["1923", "1910", "1912", "1917", "1893"], "correct": "1917", "book": "EFC", "section": "3", "page": "—"}, {"id": 107, "type": "match", "q": "Sun-Maid Growers of California — founding year", "choices": ["1923", "1910", "1912", "1917", "1893"], "correct": "1912", "book": "EFC", "section": "3", "page": "—"}, {"id": 108, "type": "match", "q": "Diamond Walnut Growers, Inc. — founding year", "choices": ["1923", "1910", "1912", "1917", "1893"], "correct": "1923", "book": "EFC", "section": "3", "page": "—"}, {"id": 109, "type": "math", "q": "In a year when your poultry flock averaged 300 eggs per hen, your cooperative withheld 1 3/4 cents per dozen for revolving fund purposes. If you were credited with $2,187.50 in the revolving fund, how many laying hens were in your poultry flock that year?", "choices": ["500", "2,500", "4,700", "5,000"], "correct": "5,000", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 110, "type": "math", "q": "Mr. Goodfarmer is a grower in Madera who manages 350 acres of almonds. If the average yield of his nut crop is 2,210 pounds per acre, and his cooperative paid him $2.00 per pound, what was his gross income for his almond crop?", "choices": ["$1,547,000.00", "$1,787,000.00", "$1,927,000.00", "None of the above"], "correct": "$1,547,000.00", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 111, "type": "math", "q": "You sold 250 tons of apples through your cooperative. If 72% was sold as fresh fruit, netting $250/ton; 23% was sold to processing, netting $190/ton; and 5% was sold for concentrate, netting $120/ton, what was your total return after 4% was withheld for revolving fund purposes?", "choices": ["$25,128.00", "$35,128.00", "$55,128.00", "$57,425.00"], "correct": "$55,128.00", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 112, "type": "math", "q": "Your neighbors, who do not belong to a cooperative, marketed their fruit crop through a broker and received $783,000 or $8.00 per box. As a member of a cooperative, you received six percent (6%) more per box and your total payment was $949,997.44. How many boxes of fruit did you market?", "choices": ["112,028 boxes", "122,028 boxes", "142,028 boxes", "None of the above"], "correct": "112,028 boxes", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 113, "type": "math", "q": "If you market 150 tons of produce and receive a patronage refund check in the amount of $12,000 from your cooperative, how much per pound of produce was your savings in that year?", "choices": ["3 cents per pound", "4 cents per pound", "5 cents per pound", "None of the above"], "correct": "4 cents per pound", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 114, "type": "tf", "q": "Some bargaining cooperatives take legal title to a product and may finance processing costs as well as market the final product.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "12"}, {"id": 115, "type": "tf", "q": "The Sherman Antitrust Act prohibits overconcentration of economic power within specific industries, but is silent on the issue of agricultural cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "7", "page": "25"}, {"id": 116, "type": "tf", "q": "Calcot, Ltd., a cotton marketing cooperative serving growers in multiple states, is an example of a national cooperative.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "10"}, {"id": 117, "type": "tf", "q": "Less than 3% of the funds used for the Farm Credit System originate from the federal government.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "9", "page": "29"}, {"id": 118, "type": "tf", "q": "The Agricultural Credit Bank and CoBank are both important entities within the Farm Credit System, but CoBank has a far larger impact in terms of financial activity for growers.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "9", "page": "29"}, {"id": 119, "type": "tf", "q": "The Limited Liability Partnership model, or LLP, is not widely used in agribusiness enterprises.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "2", "page": "5"}, {"id": 120, "type": "tf", "q": "The California Canning Peach Association is California's oldest cooperative marketing organization.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "13"}, {"id": 121, "type": "tf", "q": "The development of a new cooperative is a difficult undertaking.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "16"}, {"id": 122, "type": "tf", "q": "In the year 2015, less than 100 Service Cooperatives existed in the United States.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "15"}, {"id": 123, "type": "tf", "q": "Blue Diamond has over 3,000 members, stretching from one end of California to another, and is widely regarded as an agricultural dynamo for the California economy.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "6", "page": "2"}, {"id": 124, "type": "tf", "q": "In some bargaining cooperatives, designated directors may participate in negotiations with buyers.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "13"}, {"id": 125, "type": "tf", "q": "Non-patronage income is fully subject to federal corporate taxation unless it is allocated to members on the same basis as patronage income.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "7", "page": "20"}, {"id": 126, "type": "tf", "q": "Marketing cooperatives work hard to maximize the difference between the finished product price and the amount received by the producer.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "11"}, {"id": 127, "type": "tf", "q": "A principal objective of most investor-owned corporations is to maximize the wealth of their stockholders.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "4"}, {"id": 128, "type": "tf", "q": "California had a cooperative net business volume of $10 billion in 2015.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "15"}, {"id": 129, "type": "tf", "q": "The drafting of legal organization papers usually includes the development of revolving fund certificates and stock certificates.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "2", "page": "16"}, {"id": 130, "type": "tf", "q": "California produces 2/3 of the vegetables and 1/3 of the fruits and nuts in the country.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "2"}, {"id": 131, "type": "tf", "q": "To be effective, Bargaining Cooperatives must represent at least a majority of the growers of a commodity, otherwise buyers are able to negotiate freely with non-members.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "12"}, {"id": 132, "type": "tf", "q": "Section 6 of the Robinson-Patman Act provides that laws against price discrimination shall not prevent a cooperative from issuing patronage refunds based on the volume of business.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "7", "page": "26"}, {"id": 133, "type": "mc", "q": "Several of today's important cooperatives can be traced back to the early:", "choices": ["Farm Bureau Organization", "Grange Organization", "National FFA Organization", "Agricultural Council of California"], "correct": "Grange Organization", "book": "EFC", "section": "1", "page": "8"}, {"id": 134, "type": "mc", "q": "Depending on the type of commodity, pools may operate on a:", "choices": ["Daily, weekly, or monthly basis", "Weekly, daily, or annual basis", "Weekly, monthly, or annual basis", "Weekly, annual, or daily basis"], "correct": "Weekly, monthly, or annual basis", "book": "EFC", "section": "5", "page": "20"}, {"id": 135, "type": "mc", "q": "Funds withheld from sales proceeds before distribution of returns to producers are called:", "choices": ["Retains", "Revolving fund contributions", "Member Equities", "Processing Expenses"], "correct": "Retains", "book": "EFC", "section": "5", "page": "18"}, {"id": 136, "type": "mc", "q": "A factor NOT involved in a revolving capital fund is:", "choices": ["The amount allocated for patronage refunds", "The total amount of capital required", "The length of the cycle", "The volume marketed or purchased"], "correct": "The amount allocated for patronage refunds", "book": "EFC", "section": "5", "page": "19"}, {"id": 137, "type": "mc", "q": "Which is a primary way that producers can provide input to their cooperative?", "choices": ["Deciding its operating policies", "Hiring management personnel", "Determining state and federal regulations", "Attending the annual meeting"], "correct": "Attending the annual meeting", "book": "EFC", "section": "1", "page": "23"}, {"id": 138, "type": "mc", "q": "The most common form of cooperative in the United States is:", "choices": ["Marketing Cooperatives", "Credit Unions", "Bargaining Cooperatives", "Service Cooperatives"], "correct": "Credit Unions", "book": "EFC", "section": "1", "page": "14"}, {"id": 139, "type": "match", "q": "Gave labor and agricultural associations the right to exist without violating antitrust laws.", "choices": ["Subchapter T", "Clayton Act", "Agricultural Marketing Act", "Capper-Volstead Act", "Cooperative Marketing Act"], "correct": "Clayton Act", "book": "EFC", "section": "7", "page": "25"}, {"id": 140, "type": "match", "q": "Does not include purchasing, supply or service cooperatives.", "choices": ["Subchapter T", "Clayton Act", "Agricultural Marketing Act", "Capper-Volstead Act", "Cooperative Marketing Act"], "correct": "Capper-Volstead Act", "book": "EFC", "section": "7", "page": "25"}, {"id": 141, "type": "match", "q": "Authorized the Department of Agriculture to provide research and technical support services to agricultural cooperatives.", "choices": ["Subchapter T", "Clayton Act", "Agricultural Marketing Act", "Capper-Volstead Act", "Cooperative Marketing Act"], "correct": "Cooperative Marketing Act", "book": "EFC", "section": "7", "page": "26"}, {"id": 142, "type": "match", "q": "Specified that no taxes are paid by cooperatives on income that is distributed back to members as qualified patronage refunds.", "choices": ["Subchapter T", "Clayton Act", "Agricultural Marketing Act", "Capper-Volstead Act", "Cooperative Marketing Act"], "correct": "Subchapter T", "book": "EFC", "section": "7", "page": "26"}, {"id": 143, "type": "match", "q": "Fell short of guaranteeing the right to form marketing cooperatives.", "choices": ["Subchapter T", "Clayton Act", "Agricultural Marketing Act", "Capper-Volstead Act", "Cooperative Marketing Act"], "correct": "Clayton Act", "book": "EFC", "section": "7", "page": "25"}, {"id": 144, "type": "match", "q": "Farm Credit Council was established in this year.", "choices": ["1971", "1910", "1915", "1919", "1983"], "correct": "1983", "book": "EFC", "section": "9", "page": "30"}, {"id": 145, "type": "match", "q": "Agricultural Council of California was formed in this year.", "choices": ["1971", "1910", "1915", "1919", "1983"], "correct": "1919", "book": "EFC", "section": "9", "page": "30"}, {"id": 146, "type": "match", "q": "Sun-Maid trademark was developed in this year.", "choices": ["1971", "1910", "1915", "1919", "1983"], "correct": "1915", "book": "EFC", "section": "3", "page": "6"}, {"id": 147, "type": "match", "q": "Pacific Coast Producers was formed in this year.", "choices": ["1971", "1910", "1915", "1919", "1983"], "correct": "1971", "book": "EFC", "section": "3", "page": "9"}, {"id": 148, "type": "match", "q": "California Almond Growers Exchange was founded in this year.", "choices": ["1971", "1910", "1915", "1919", "1983"], "correct": "1910", "book": "EFC", "section": "3", "page": "2"}, {"id": 149, "type": "match", "q": "Provides producers long-term loans for land and other major purchases.", "choices": ["Federal Land Credit Associations", "CoBank", "Production Credit Associations", "Farm Credit Administration", "Funding Corp."], "correct": "Federal Land Credit Associations", "book": "EFC", "section": "9", "page": "29"}, {"id": 150, "type": "match", "q": "For cooperatives, this is the most important part of the Farm Credit System.", "choices": ["Federal Land Credit Associations", "CoBank", "Production Credit Associations", "Farm Credit Administration", "Funding Corp."], "correct": "CoBank", "book": "EFC", "section": "9", "page": "29"}, {"id": 151, "type": "match", "q": "Policies are set by a three-person board.", "choices": ["Federal Land Credit Associations", "CoBank", "Production Credit Associations", "Farm Credit Administration", "Funding Corp."], "correct": "Farm Credit Administration", "book": "EFC", "section": "9", "page": "29"}, {"id": 152, "type": "match", "q": "Majority owner of Farm Credit Leasing Services.", "choices": ["Federal Land Credit Associations", "CoBank", "Production Credit Associations", "Farm Credit Administration", "Funding Corp."], "correct": "CoBank", "book": "EFC", "section": "9", "page": "29"}, {"id": 153, "type": "match", "q": "Makes short and intermediate term loans to agricultural producers.", "choices": ["Federal Land Credit Associations", "CoBank", "Production Credit Associations", "Farm Credit Administration", "Funding Corp."], "correct": "Production Credit Associations", "book": "EFC", "section": "9", "page": "29"}, {"id": 154, "type": "math", "q": "The bylaws for Far West Seeds cooperative allow each member one vote for membership plus one additional vote per 10 tons of seed delivered, up to a maximum of 30 votes per member. A member carrying proxies may vote a maximum of 100 votes, including his own and proxy votes. Hank Stone shipped 200 tons of seed last year, his father shipped 197 tons, his brothers Hugh and Steve shipped 145 and 110 tons respectively, and his Uncle Fred shipped 270 tons. Hank attends the annual meeting carrying proxies for his father, brothers, and uncle. How many votes does he have?", "choices": ["61 votes", "77 votes", "81 votes", "86 votes", "96 votes"], "correct": "96 votes", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 155, "type": "math", "q": "Sunwest Growers cooperative paid $5,000,000 to its members in cash last year for members' marketing, but withheld 5% of the total allocated to members for the capital fund. Total sales last year were $6,000,000. What was the total amount allocated to the members, cash plus the retain?", "choices": ["$4,302,666.66", "$4,825,000.00", "$5,250,000.00", "$5,263,157.80"], "correct": "$5,263,157.80", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 156, "type": "math", "q": "In a year when $6,700 was revolved back to a farmer from his cooperative's revolving fund, he estimated that his revolving fund payment was 6% of his total annual income. What was the farmer's total income?", "choices": ["$93,700.00", "$95,714.29", "$99,312.50", "$111,666.66"], "correct": "$111,666.66", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 157, "type": "math", "q": "If your total receipts from your cooperative in a given year were $303,000, and this amount equalled 116% of an equal volume of the same produce sold at the field price by your neighbor (not a member of a cooperative), how much more did you receive as a result of your cooperative membership?", "choices": ["$48,480.00", "$42,420.00", "$41,793.11", "None of the above"], "correct": "$41,793.11", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 158, "type": "math", "q": "In a year when the size of your poultry flock was 4,500 hens and your average production was 311 eggs per bird, what was your contribution to your cooperative's revolving capital fund if 6 cents per dozen was withheld that year?", "choices": ["$6,128.50", "$6,253.50", "$6,575.00", "$6,997.50"], "correct": "$6,997.50", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 159, "type": "tf", "q": "Sunkist Growers is a mixed cooperative.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "4", "page": "—"}, {"id": 160, "type": "tf", "q": "The fundamental reasons for forming an agricultural cooperative are the same today as they were 150 years ago.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "1", "page": "—"}, {"id": 161, "type": "tf", "q": "Pooling spreads the risk of changing market prices among all of the producers in the pool.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "—"}, {"id": 162, "type": "tf", "q": "Blue Diamond Growers currently has over 3,000 members, far more than the 230 growers that belonged when they were founded in 1910.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "—"}, {"id": 163, "type": "tf", "q": "When starting a new cooperative, the Articles of Incorporation must be filed with the Department of Food and Agriculture.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "7", "page": "—"}, {"id": 164, "type": "tf", "q": "Cooperative membership may require producers to give up some of their independence.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "—"}, {"id": 165, "type": "mc", "q": "A patronage refund to members represents:", "choices": ["Money left over from that set aside to cover operating costs", "A savings to members on the cost of doing business", "A return to members after expenses based on their use of the cooperative", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "1", "page": "—"}, {"id": 166, "type": "mc", "q": "In terms of dollar volume, which form of cooperative is the most important in the United States?", "choices": ["Service", "Marketing", "Bargaining", "Purchasing"], "correct": "Marketing", "book": "EFC", "section": "1", "page": "—"}, {"id": 167, "type": "match", "q": "Approves or rejects Bylaws.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Cooperative Members", "book": "EFC", "section": "6", "page": "—"}, {"id": 168, "type": "match", "q": "Decides length of revolving fund.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Board of Directors", "book": "EFC", "section": "6", "page": "—"}, {"id": 169, "type": "match", "q": "Must have special skills for gauging the future needs of the cooperative.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Management", "book": "EFC", "section": "6", "page": "—"}, {"id": 170, "type": "match", "q": "Supervisor of daily operations.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Management", "book": "EFC", "section": "6", "page": "—"}, {"id": 171, "type": "match", "q": "Decides how policies should be implemented.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Management", "book": "EFC", "section": "6", "page": "—"}, {"id": 172, "type": "match", "q": "Determines broad policies.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Board of Directors", "book": "EFC", "section": "6", "page": "—"}, {"id": 173, "type": "match", "q": "Decides long range business strategies.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Board of Directors", "book": "EFC", "section": "6", "page": "—"}, {"id": 174, "type": "match", "q": "Assert their ownership by voting.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Cooperative Members", "book": "EFC", "section": "6", "page": "—"}, {"id": 175, "type": "match", "q": "Final authority for all fundamental issues affecting the cooperative.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Cooperative Members", "book": "EFC", "section": "6", "page": "—"}, {"id": 176, "type": "match", "q": "Prepares the annual budget.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Management", "book": "EFC", "section": "6", "page": "—"}, {"id": 177, "type": "match", "q": "Approves the annual budget.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Board of Directors", "book": "EFC", "section": "6", "page": "—"}, {"id": 178, "type": "match", "q": "Accepts and expels members.", "choices": ["Board of Directors", "Cooperative Members", "Management"], "correct": "Board of Directors", "book": "EFC", "section": "6", "page": "—"}, {"id": 179, "type": "match", "q": "Sun-Maid Growers — membership type.", "choices": ["Centralized", "Federated", "Mixed"], "correct": "Centralized", "book": "EFC", "section": "4", "page": "—"}, {"id": 180, "type": "match", "q": "Sunkist Growers — membership type.", "choices": ["Centralized", "Federated", "Mixed"], "correct": "Mixed", "book": "EFC", "section": "4", "page": "—"}, {"id": 181, "type": "match", "q": "Members are other cooperatives — this describes which membership type?", "choices": ["Centralized", "Federated", "Mixed"], "correct": "Federated", "book": "EFC", "section": "4", "page": "—"}, {"id": 182, "type": "match", "q": "Very few of these operate in California — which membership type?", "choices": ["Centralized", "Federated", "Mixed"], "correct": "Federated", "book": "EFC", "section": "4", "page": "—"}, {"id": 183, "type": "match", "q": "Individual farming operations are its members — which membership type?", "choices": ["Centralized", "Federated", "Mixed"], "correct": "Centralized", "book": "EFC", "section": "4", "page": "—"}, {"id": 184, "type": "match", "q": "The face amount of debt — this term.", "choices": ["Liability", "Patronage", "Equity", "Interest", "Principal"], "correct": "Principal", "book": "EFC", "section": "5", "page": "—"}, {"id": 185, "type": "match", "q": "Cost of borrowed money — this term.", "choices": ["Liability", "Patronage", "Equity", "Interest", "Principal"], "correct": "Interest", "book": "EFC", "section": "5", "page": "—"}, {"id": 186, "type": "match", "q": "Claims on the assets of a business — this term.", "choices": ["Liability", "Patronage", "Equity", "Interest", "Principal"], "correct": "Liability", "book": "EFC", "section": "9", "page": "—"}, {"id": 187, "type": "match", "q": "Net worth of a business — this term.", "choices": ["Liability", "Patronage", "Equity", "Interest", "Principal"], "correct": "Equity", "book": "EFC", "section": "5", "page": "—"}, {"id": 188, "type": "math", "q": "The bylaws for Far West Seeds cooperative allow each member one vote for membership plus one additional vote per 10 tons of seed delivered, up to a maximum of 20 votes per member. A member carrying proxies may vote a maximum of 100 votes. Hank Brewer shipped 200 tons of seed last year, his father shipped 97 tons, his brothers Hugh and Chuck shipped 145 and 110 tons respectively, and his Uncle Fred shipped 70 tons. Hank attends the annual meeting carrying proxies for his father, brothers, and uncle. How many votes does he have?", "choices": ["65 votes", "66 votes", "74 votes", "89 votes", "100 votes"], "correct": "65 votes", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 189, "type": "math", "q": "Jack, a grape producer, sold his crop for $260/ton. He discovered that his neighbor Diane, a member of a cooperative, had received 18% more per ton by selling through their cooperative. Diane received $125,000 for her crop, which was 10 tons less than the crop Jack sold on the open market. How many tons did Jack sell?", "choices": ["380.74 tons", "397.43 tons", "407.43 tons", "421.67 tons"], "correct": "397.43 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 190, "type": "tf", "q": "Members are required to sign marketing contracts with the cooperative that represent a binding contract between two parties.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "27"}, {"id": 191, "type": "tf", "q": "It is uncommon for cooperatives to buy raw commodities from outside the membership.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "25"}, {"id": 192, "type": "tf", "q": "The Farm Credit Council is a New York City based private trade association which works on federal legislative and regulatory issues that affect the Farm Credit System.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "9", "page": "40"}, {"id": 193, "type": "tf", "q": "A portion of a member's earnings each year is held in an equity capital fund. This money is used by the cooperative and never returned to the member.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "24"}, {"id": 194, "type": "math", "q": "Mr. Good sold 1,000 tons of apricots for processing to the cooperative last year. He received a 40% advance payment at harvest, and a series of progress payments totaling another 50%. His final check totaled $100,000. If the cooperative figured the advance and progress payments on the basis of an estimated crop value of $250/ton, what percent of the projected field price did it finally pay?", "choices": ["65%", "100%", "120%", "130%"], "correct": "130%", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 195, "type": "math", "q": "The Farm Credit Bank for Cooperatives declared a patronage refund last year totaling one-half of one percent of the total interest paid by its member-borrowers. Sunrise Cooperative Growers borrowed $1.5 million from the bank last year, at 8.5% interest. If 50% of the patronage refund was paid in cash and the remainder credited to the borrower's account, how much refund did Sunrise Growers receive in cash?", "choices": ["$31.25", "$328.75", "$3,188.75", "None of the above"], "correct": "$3,188.75", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 196, "type": "math", "q": "Regal Cooperative Growers had sales totaling $50,000,000 last year for 20,000 tons of members' products. Operating costs totaled $30,000,000 and 10% of the net income was retained for the revolving fund. How much per ton was credited to the members' account as being withheld for the revolving fund?", "choices": ["$50 per ton", "$100 per ton", "$150 per ton", "$200 per ton"], "correct": "$100 per ton", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 197, "type": "math", "q": "If you market 200 tons of produce and receive a patronage refund check in the amount of $4,000 from your cooperative, how much per pound of produce was your savings in that year?", "choices": ["1 cent per pound", "2 cents per pound", "3 cents per pound", "4 cents per pound"], "correct": "1 cent per pound", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 198, "type": "tf", "q": "In the economic equation, buyers create \"supply\" and producers are the creators of \"demand.\"", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 199, "type": "tf", "q": "There are over 50 federated cooperatives in the state of California.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "4", "page": "—"}, {"id": 200, "type": "tf", "q": "According to the United States Department of Agriculture, there were over 4,000 agricultural cooperatives serving producers in the United States in the year 2000.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "—"}, {"id": 201, "type": "tf", "q": "Common non-agricultural cooperatives include housing cooperatives, childcare cooperatives, and worker cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "—"}, {"id": 202, "type": "tf", "q": "When measured on a short-term basis, producers always receive higher returns for their products by marketing cooperatively.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "—"}, {"id": 203, "type": "tf", "q": "\"Equity\" is the net worth of a business in accounting terms, as opposed to the market value of a business if it were sold.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "—"}, {"id": 204, "type": "tf", "q": "In general, pool payment schedules are divided into four categories based on timing: payments prior to crop delivery, payments prior to the sale of the crop, payments while the crop is being sold, and final settlement upon the closing of the pool.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "—"}, {"id": 205, "type": "tf", "q": "Four Farm Credit Banks provide lending capital to 3 Production Credit Associations, 15 Federal Land Credit Associations, and 80 Agricultural Credit Associations.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "9", "page": "—"}, {"id": 206, "type": "tf", "q": "When \"volume voting\" is authorized, there are no limits placed on the number of additional votes any one member is allotted.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "—"}, {"id": 207, "type": "tf", "q": "The largest bargaining cooperative is the Farm Credit System.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "4", "page": "—"}, {"id": 208, "type": "tf", "q": "It is very unusual for a cooperative to have a waiting list of producers seeking membership.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "6", "page": "—"}, {"id": 209, "type": "mc", "q": "Of what benefit is a revolving capital fund other than a method to acquire needed capital?", "choices": ["It is a way to acquire equity in a business", "It assures everyone contributes an equal amount toward ownership", "It assures ownership does not go to the largest operators", "It keeps ownership in the hands of members currently using the cooperative"], "correct": "It keeps ownership in the hands of members currently using the cooperative", "book": "EFC", "section": "5", "page": "—"}, {"id": 210, "type": "mc", "q": "Patronage is defined as:", "choices": ["Commerce done with, or on behalf of, the stockholders", "Commerce done with, or on behalf of, the members of a cooperative", "Commerce done with, or on behalf of, a Limited Liability Corporation", "None of the above"], "correct": "Commerce done with, or on behalf of, the members of a cooperative", "book": "EFC", "section": "5", "page": "—"}, {"id": 211, "type": "mc", "q": "The averaging of net returns to producers for a particular grade or variety of product delivered during a specified interval of time is:", "choices": ["Bargaining", "Pooling", "Retains", "Progress payments"], "correct": "Pooling", "book": "EFC", "section": "5", "page": "—"}, {"id": 212, "type": "mc", "q": "Cooperative members whose products are pooled:", "choices": ["Must compete for price with others in the same pool", "Are able to follow their product to final destination", "Receive the same price for all of their product during a specified time", "Have net returns averaged for a particular grade or variety during a specified time"], "correct": "Have net returns averaged for a particular grade or variety during a specified time", "book": "EFC", "section": "5", "page": "—"}, {"id": 213, "type": "math", "q": "During the month of October, a dairy cooperative received 2,000,000 pounds of milk from its members. The major portion, 1,100,000 pounds, was marketed in the fluid form at a processing cost of $1.90 per hundred pounds. The remainder was processed into whole milk powder at a cost of $1.79 per hundred pounds. You deliver 20,000 pounds of milk to your cooperative during the month of October. What will your total pooled processing charges be for this amount of milk?", "choices": ["$3.71", "$37.10", "$370.10", "$3,700.10"], "correct": "$370.10", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 214, "type": "math", "q": "As a member of an egg marketing cooperative, you delivered during the year 3,000 cases of eggs (30 dozen per case). You were charged 9 cents per dozen to take care of all expenses of handling and marketing. In addition, 1 cent per dozen was invested in the revolving fund. At the end of the year, actual handling and marketing costs were: Salaries and Labor 0.0375¢/dozen, Packing Materials 0.0115¢/dozen, Advertising 0.0105¢/dozen, General Overhead 0.0105¢/dozen. What will be the total amount of your refund for handling and marketing costs?", "choices": ["$60", "$180", "$900", "$1,800"], "correct": "$1,800", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 215, "type": "math", "q": "Sunshine Growers cooperative paid $4,000,000 to its members in cash last year in payment for the members' marketing with the cooperative, but withheld 5% of the total allocated to the members to put that money into the capital fund for needed expansion. Total sales last year amounted to $5,000,000. What was the total amount allocated to the members, cash plus the retain?", "choices": ["$3,208,666.66", "$3,180,000.00", "$4,200,000.00", "$4,210,526.31"], "correct": "$4,210,526.31", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 216, "type": "math", "q": "Fred, a grape producer, sold his crop for $150/ton. He discovered that his neighbor Sharon, a member of a cooperative, had received 20% more per ton by selling through their cooperative. Sharon received $90,000 for her crop, which was 10 tons less than the crop Fred sold on the open market. How many tons did Fred sell?", "choices": ["510 tons", "600 tons", "360 tons", "500 tons"], "correct": "510 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 217, "type": "tf", "q": "Cooperatives are subject to dual tax treatment for income tax purposes. Both the cooperative and the member/grower must pay taxes on the money they earn.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 218, "type": "tf", "q": "A small number of cooperatives pay interest to their members on revolving fund credits; most do not.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "—"}, {"id": 219, "type": "tf", "q": "Retains finance many marketing cooperatives and are used to cover operating expenses.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "—"}, {"id": 220, "type": "tf", "q": "Because our food production and distribution system is complex and constantly changing, the United States has not added as much to the world food supplies as other countries have.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 221, "type": "tf", "q": "Agricultural cooperatives headquartered in California totalled 278 in the year 2000.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "—"}, {"id": 222, "type": "tf", "q": "There is a large number of supply cooperatives in California, one of which is San Luis Obispo County Farm Supply Company.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "4", "page": "—"}, {"id": 223, "type": "tf", "q": "California agriculture directly or indirectly supports over one million jobs and accounts for about sixteen percent of the state's total gross product.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "—"}, {"id": 224, "type": "tf", "q": "Agricultural cooperatives are often called associations.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "—"}, {"id": 225, "type": "tf", "q": "Cooperatives may be termed local, regional, or American, depending on the area they serve.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "—"}, {"id": 226, "type": "tf", "q": "Service cooperatives engage in such activities as grain drying and cotton ginning.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "—"}, {"id": 227, "type": "tf", "q": "California was fifth in cooperative net business volume with $7.8 billion in 1999.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "—"}, {"id": 228, "type": "tf", "q": "Cooperatives usually engage in one of four basic functions. These include supply, bargaining, marketing, and recruitment.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "—"}, {"id": 229, "type": "mc", "q": "Cooperatives are designated according to membership as:", "choices": ["Centralized, Mixed or Independent", "Federated, Centralized, or Mixed", "Federated, Centralized, or Independent", "None of the above"], "correct": "Federated, Centralized, or Mixed", "book": "EFC", "section": "4", "page": "—"}, {"id": 230, "type": "mc", "q": "Approximately 40.3% of all cooperative members are in ____ Cooperatives:", "choices": ["Purchasing (supply)", "Marketing or Bargaining", "Service", "None of the above"], "correct": "Marketing or Bargaining", "book": "EFC", "section": "4", "page": "—"}, {"id": 231, "type": "mc", "q": "The Agricultural Council of California is:", "choices": ["A state funded agency that works with cooperatives on agricultural issues", "A private organization serving agricultural cooperatives in education, information, and special services", "An entity of the University Extension system working for agricultural cooperatives", "A public agency serving agricultural cooperatives in education, information, and public services"], "correct": "A private organization serving agricultural cooperatives in education, information, and special services", "book": "EFC", "section": "9", "page": "—"}, {"id": 232, "type": "match", "q": "Results of business operations after all expenses have been met or deducted.", "choices": ["Contract", "Equity", "Liability", "Agent", "Net Income or Loss"], "correct": "Net Income or Loss", "book": "EFC", "section": "5", "page": "—"}, {"id": 233, "type": "match", "q": "A legally enforceable agreement between two or more parties.", "choices": ["Contract", "Equity", "Liability", "Agent", "Net Income or Loss"], "correct": "Contract", "book": "EFC", "section": "5", "page": "—"}, {"id": 234, "type": "match", "q": "Which term describes the net worth of a business, generally composed of ownership investments or retained net earnings?", "choices": ["Contract", "Equity", "Liability", "Agent", "Net Income or Loss"], "correct": "Equity", "book": "EFC", "section": "5", "page": "—"}, {"id": 235, "type": "match", "q": "Postponement of a payment until a later date.", "choices": ["Deferred Payment", "Principal", "Oligopoly", "Interest", "Association"], "correct": "Deferred Payment", "book": "EFC", "section": "5", "page": "—"}, {"id": 236, "type": "match", "q": "A term used to describe a cooperative.", "choices": ["Deferred Payment", "Principal", "Oligopoly", "Interest", "Association"], "correct": "Association", "book": "EFC", "section": "5", "page": "—"}, {"id": 237, "type": "match", "q": "Exclusive control of the production and distribution of a product or service by a group of firms acting together.", "choices": ["Deferred Payment", "Principal", "Oligopoly", "Interest", "Association"], "correct": "Oligopoly", "book": "EFC", "section": "5", "page": "—"}, {"id": 238, "type": "math", "q": "You are a member of a marketing cooperative with a total membership of 525. The cooperative bylaws provide one vote per membership plus one additional vote for each twenty tons of apricots marketed. Assuming that all members voted and the total vote count is 2,475, how much tonnage of apricots was marketed through the cooperative?", "choices": ["39,000 tons", "49,500 tons", "3,900,000 tons", "None of the above"], "correct": "39,000 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 239, "type": "math", "q": "In 2009, the Dairyman's Creamery Association, with 240 members, represented 15% of the dairy industry in California. Assuming that all members produced the same amount, what percent of the dairy industry in California would be represented by 96 members?", "choices": ["6%", "2.67%", "6.34%", "None of the above"], "correct": "6%", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 240, "type": "math", "q": "Marketing cooperatives in the United States last year did a business volume of 42 billion dollars. If this is 28% of the nation's agricultural output, what is the nation's total dollar volume of agricultural products?", "choices": ["123 billion", "11.76 billion", "150 billion", "None of the above"], "correct": "150 billion", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 241, "type": "math", "q": "In a recent year, a fresh fruit cooperative deducted $2.97 per box handled to cover the cost of operating the packing house. At the end of the year, they found that the actual cost was $2.85 per box and so the savings was refunded to the producer. If a producer received a refund of $4,562.64, how many boxes of fresh fruit did he deliver to the cooperative last year?", "choices": ["547 boxes", "38,022 boxes", "1,601 boxes", "None of the above"], "correct": "38,022 boxes", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 242, "type": "math", "q": "On December 31, 2011, a marketing cooperative had 6,452 members. During 2011, 43 members resigned, 4 memberships were cancelled for violations, and 167 new members joined. How many members did the cooperative have at the start of that year?", "choices": ["6,572 members", "6,452 members", "6,332 members", "None of the above"], "correct": "6,332 members", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 243, "type": "tf", "q": "Businesses are classified by their ownership, and there are four basic types: (1) individually owned/sole proprietorships; (2) partnerships; (3) General Business Corporations; (4) Cooperative Business Corporations.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "1", "page": "—"}, {"id": 244, "type": "tf", "q": "Free competition results in an artificial balance between supply and demand, and between producers and buyers.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 245, "type": "tf", "q": "The final part of the Farm Credit System was created when Congress enacted the Farm Credit Act of 1933 to form 13 banks for Cooperatives to finance producer cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "9", "page": "—"}, {"id": 246, "type": "tf", "q": "The National Cooperative Bank was created by the United States Congress in 1908.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "3", "page": "—"}, {"id": 247, "type": "tf", "q": "The headquarters of the Agricultural Council of California are located in Fresno, California, because Fresno is the agricultural center of the state.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "9", "page": "—"}, {"id": 248, "type": "math", "q": "One Holstein Dairy Cow consumes 100 pounds of feed a day and drinks 80 gallons of water a day to produce 10 gallons of milk. A gallon of milk weighs 8.6 pounds. Farmer Lloyd has 75 Holstein dairy cows that average 3.1% butterfat in the milk they produce. Farmer Lloyd pays on average $430 a ton for his feed. How many pounds of milk does Farmer Lloyd's cows produce in one year?", "choices": ["2,354,250 pounds", "31,390 pounds", "273,650 pounds", "None of the above"], "correct": "2,354,250 pounds", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 249, "type": "math", "q": "Using the same herd from above, how many gallons of butterfat does Farmer Lloyd's cows produce in 30 days?", "choices": ["22,500 gallons", "8,370 gallons", "697.5 gallons", "None of the above"], "correct": "697.5 gallons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 250, "type": "math", "q": "Using the same herd from above, how much money does Farmer Lloyd pay each 30 days for feed for his cows?", "choices": ["$225,000", "$48,375", "$580,500", "None of the above"], "correct": "$48,375", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 251, "type": "math", "q": "Using the same herd from above, how many gallons of water will 30 cows drink in one year?", "choices": ["876,000 gallons", "2,190,000 lbs.", "6,000 gallons", "None of the above"], "correct": "876,000 gallons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 252, "type": "math", "q": "Using the same herd from above, if Farmer Lloyd receives $15.25 per cwt for his milk, how much money is his milk check for each 30 days?", "choices": ["$393.45", "$29,508.75", "$3,431.25", "None of the above"], "correct": "$29,508.75", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 253, "type": "mc", "q": "In the eyes of the law regarding cooperatives, which is NOT one of the basic types of ownership businesses are classified by?", "choices": ["Partnerships", "Limited Asset and Liability Corporations", "General Business Corporations", "None of the above"], "correct": "Limited Asset and Liability Corporations", "book": "CIA", "section": "2", "page": "—"}, {"id": 254, "type": "tf", "q": "The \"Exploring Farmer Cooperatives\" booklet is published by the Agricultural Credit Bank.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "Cover"}, {"id": 255, "type": "tf", "q": "The earliest American agricultural cooperatives started with small, unincorporated organizations around 1775.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "8"}, {"id": 256, "type": "tf", "q": "Sunsweet Growers is the world's largest marketer of dried plums and prune juice.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "16"}, {"id": 257, "type": "tf", "q": "As in other states, many producers in California belong to two or more cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "11"}, {"id": 258, "type": "tf", "q": "The members of federated cooperatives are other cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "14"}, {"id": 259, "type": "mc", "q": "The origin of the modern cooperative is generally associated with:", "choices": ["Rochdale Equitable Pioneers Society", "London Insurance of Houses from Loss by Fire", "Paris Society of Mutual Insurance", "None of the above"], "correct": "Rochdale Equitable Pioneers Society", "book": "EFC", "section": "3", "page": "8"}, {"id": 260, "type": "mc", "q": "Today the cooperative which markets nearly half the citrus grown in California and Arizona is known as:", "choices": ["Sun-Maid Growers", "Sunsweet Growers", "Sunkist Growers", "None of the above"], "correct": "Sunkist Growers", "book": "EFC", "section": "3", "page": "10"}, {"id": 261, "type": "math", "q": "A farmer has 750 acres of cropland on which is grown 120 acres of peaches, 180 acres of almonds, 250 acres of pecans and 150 acres of strawberries. What percent of this land is in almonds?", "choices": ["16%", "20%", "24%", "33%"], "correct": "24%", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 262, "type": "math", "q": "You are a member of a marketing cooperative with a total membership of 445. The cooperative bylaws provide one vote per membership plus one additional vote for each ton of fruit marketed. Assuming that all members voted and the total vote count is 2,975, how much tonnage of fruit was marketed through the cooperative?", "choices": ["2,530 tons", "2,975 tons", "3,420 tons", "None of the above"], "correct": "2,530 tons", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 263, "type": "math", "q": "In a year when $7,200 was revolved back to a farmer from his cooperative's revolving fund, he estimated that his revolving fund payment was 8% of his total annual income. What was the farmer's total income?", "choices": ["$90,000", "$9,000", "$900,000", "$900"], "correct": "$90,000", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 264, "type": "tf", "q": "Depreciation is an accounting method used to record the increase in value of a long-lived asset over time.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "5", "page": "46"}, {"id": 265, "type": "tf", "q": "One of the best known non-agricultural service cooperatives in the United States is Associated Press, which was founded in 1948.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "44"}, {"id": 266, "type": "tf", "q": "California Canning Peach Association (CCPA) is California's oldest cooperative bargaining organization.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "4", "page": "20"}, {"id": 267, "type": "tf", "q": "The Robinson-Patman Act is a state law which provides that laws against price discrimination shall not prevent a cooperative association from returning its net earnings to its members.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "7", "page": "34"}, {"id": 268, "type": "mc", "q": "The California Planting Cotton Seed Distributors (CPCSD) was founded in:", "choices": ["1929", "1936", "1945", "None of the above"], "correct": "1936", "book": "EFC", "section": "3", "page": "12"}, {"id": 269, "type": "mc", "q": "Which of the agricultural cooperatives listed below is the oldest?", "choices": ["Sunkist Growers Inc.", "California Cattlemen's Association", "California Wool Growers Association", "Calcot, Ltd."], "correct": "California Wool Growers Association", "book": "EFC", "section": "3", "page": "8"}, {"id": 270, "type": "mc", "q": "The USDA stands for:", "choices": ["United States Division of Subsidies", "United States Division of Accounting", "United States Department of Agriculture", "None of the above"], "correct": "United States Department of Agriculture", "book": "EFC", "section": "1", "page": "41"}, {"id": 271, "type": "match", "q": "Sunsweet Growers Inc. — which cooperative function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Marketing", "book": "EFC", "section": "4", "page": "16"}, {"id": 272, "type": "match", "q": "Farm Credit System — which cooperative function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Service", "book": "EFC", "section": "4", "page": "18"}, {"id": 273, "type": "match", "q": "Ability to influence the outcome of the price-making process — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Bargaining", "book": "EFC", "section": "4", "page": "15"}, {"id": 274, "type": "match", "q": "Relatively few of these types of cooperatives in California — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Supply", "book": "EFC", "section": "4", "page": "17"}, {"id": 275, "type": "match", "q": "Refers to the activities necessary to get a product from the farm to the consumer — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Marketing", "book": "EFC", "section": "4", "page": "14"}, {"id": 276, "type": "match", "q": "Make use of volume discount and acquisition opportunities — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Supply", "book": "EFC", "section": "4", "page": "17"}, {"id": 277, "type": "match", "q": "These associations provide unique services related to the business operations of farming — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Service", "book": "EFC", "section": "4", "page": "18"}, {"id": 278, "type": "match", "q": "Usually does not take possession of products, or process or distribute them — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Bargaining", "book": "EFC", "section": "4", "page": "15"}, {"id": 279, "type": "match", "q": "Well informed leaders who use research and statistics — which function?", "choices": ["Marketing", "Bargaining", "Supply", "Service"], "correct": "Bargaining", "book": "EFC", "section": "4", "page": "15"}, {"id": 280, "type": "tf", "q": "From a business standpoint, a direct correlation exists between the cooperative and its producer members.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "1", "page": "—"}, {"id": 281, "type": "tf", "q": "The 'Sunkist' trademark was developed in 1893 and quickly became one of the world's most recognized trademarks associated with high quality citrus.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "—"}, {"id": 282, "type": "tf", "q": "Until 1914, when Congress passed the Clayton Act, state courts and legislatures struggled with the issue of whether or not producers had the right to organize cooperative associations.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "—"}, {"id": 283, "type": "tf", "q": "Blue Diamond is an agricultural cooperative for almonds.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "—"}, {"id": 284, "type": "tf", "q": "The Capper-Volstead Act was passed by Congress to specifically protect cooperatives against antitrust lawsuits.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "1", "page": "—"}, {"id": 285, "type": "tf", "q": "Sunsweet Growers Inc. is the world's largest marketer of pears and fruit juices.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "3", "page": "—"}, {"id": 286, "type": "tf", "q": "Net worth is defined as the amount by which assets exceed liabilities.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "5", "page": "—"}, {"id": 287, "type": "tf", "q": "The California Wool Growers Association was formed in 1893, making it one of the earliest cooperatives formed in California.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "—"}, {"id": 288, "type": "tf", "q": "Calcot, Ltd. is a cotton marketing cooperative that serves farmers in California, Arizona, Utah and Texas.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "4", "page": "—"}, {"id": 289, "type": "mc", "q": "The California Canning Peach Association (CCPA) is the oldest ____ cooperative in California.", "choices": ["Marketing", "Bargaining", "Purchasing", "Service"], "correct": "Bargaining", "book": "EFC", "section": "4", "page": "—"}, {"id": 290, "type": "mc", "q": "Which is NOT considered an economic ill the American private free enterprise system can suffer from?", "choices": ["Overproduction and Underproduction", "Inflation and Recession", "Severe Underemployment and Abusive Practices", "Deflation and Low Employment"], "correct": "Deflation and Low Employment", "book": "EFC", "section": "2", "page": "—"}, {"id": 291, "type": "mc", "q": "The process of moving goods and services from the provider to consumers, preferably at a profit, is defined as:", "choices": ["Value Added", "Supply", "Marketing", "Wholesale"], "correct": "Marketing", "book": "EFC", "section": "1", "page": "—"}, {"id": 292, "type": "mc", "q": "Which is NOT a step in forming a cooperative:", "choices": ["Sign up the required number of members", "Obtain the pledged capital and arrange for loans", "File the articles of incorporation", "Secure loyalty oaths from the member patrons"], "correct": "Secure loyalty oaths from the member patrons", "book": "EFC", "section": "7", "page": "—"}, {"id": 293, "type": "mc", "q": "Which is a factor involved in a capital revolving fund?", "choices": ["The total amount of capital required", "The volume marketed", "The amount withheld per unit", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "5", "page": "—"}, {"id": 294, "type": "tf", "q": "According to \"Exploring Farmer Cooperatives,\" an LLP is similar to an LLC in California.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "2", "page": "—"}, {"id": 295, "type": "tf", "q": "The origin of the modern Cooperative is generally associated with the Rochdale Equitable Pioneers Society, established in England in 1744.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "3", "page": "—"}, {"id": 296, "type": "tf", "q": "The Cooperative Marketing Act of 1926 authorized the Department of Agriculture to provide research and technical support services to cooperatives.", "choices": ["True", "False"], "correct": "True", "book": "EFC", "section": "3", "page": "—"}, {"id": 297, "type": "tf", "q": "A Credit Union is an agricultural cooperative.", "choices": ["True", "False"], "correct": "False", "book": "EFC", "section": "1", "page": "—"}, {"id": 298, "type": "mc", "q": "Land O' Lakes is a ____ cooperative.", "choices": ["Sheep", "Fertilizer", "Dairy", "Beef Cattle"], "correct": "Dairy", "book": "EFC", "section": "1", "page": "—"}, {"id": 299, "type": "mc", "q": "California and many other states allow a business type similar to an LLC called a \"limited liability partnership\" or LLP. What type of business is eligible to participate in an LLP?", "choices": ["Smith and Allison Law Firm", "Blue Diamond Growers", "California Canning Peach Association", "None of the above"], "correct": "Smith and Allison Law Firm", "book": "EFC", "section": "2", "page": "—"}, {"id": 300, "type": "mc", "q": "Which is NOT a characteristic of an agricultural cooperative?", "choices": ["A producer-created business", "Democratically controlled and owned by its producer members", "Provides services at no cost to its members", "None of the above"], "correct": "Provides services at no cost to its members", "book": "EFC", "section": "1", "page": "—"}, {"id": 301, "type": "mc", "q": "Which is a common non-agricultural cooperative found in the United States:", "choices": ["Credit Union", "Associated Press", "Baskin-Robbins", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "4", "page": "—"}, {"id": 302, "type": "mc", "q": "Which is NOT a primary way that producers can provide equity to their cooperative?", "choices": ["Per-unit retains", "Taking out a loan from a financial institution", "Direct investment", "Retained patronage earnings"], "correct": "Taking out a loan from a financial institution", "book": "EFC", "section": "5", "page": "—"}, {"id": 303, "type": "match", "q": "Tries to reduce the difference between the finished product price and the amount received by the producer — which function?", "choices": ["Marketing", "Bargaining", "Supply/Purchasing", "Service"], "correct": "Marketing", "book": "EFC", "section": "4", "page": "—"}, {"id": 304, "type": "match", "q": "California producers pioneered the development of this type of cooperative.", "choices": ["Marketing", "Bargaining", "Supply/Purchasing", "Service"], "correct": "Marketing", "book": "EFC", "section": "4", "page": "—"}, {"id": 305, "type": "match", "q": "Cotton ginning and grain drying is an activity of this type of cooperative.", "choices": ["Marketing", "Bargaining", "Supply/Purchasing", "Service"], "correct": "Service", "book": "EFC", "section": "4", "page": "—"}, {"id": 306, "type": "match", "q": "Farmers join this type of cooperative to gain strength in negotiating price and delivery terms.", "choices": ["Marketing", "Bargaining", "Supply/Purchasing", "Service"], "correct": "Bargaining", "book": "EFC", "section": "4", "page": "—"}, {"id": 307, "type": "tf", "q": "California agriculture directly or indirectly supports over one million jobs and accounts for about six percent of the state's total gross product.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 308, "type": "tf", "q": "Free competition seldom results in a natural balance between supply and demand.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 309, "type": "tf", "q": "The primary disadvantage of a partnership is that it requires effective teamwork and compatibility, which is easier said than done.", "choices": ["True", "False"], "correct": "True", "book": "CIA", "section": "2", "page": "—"}, {"id": 310, "type": "tf", "q": "\"Wholesale\" is the sale of goods directly to the consumers.", "choices": ["True", "False"], "correct": "False", "book": "CIA", "section": "1", "page": "—"}, {"id": 311, "type": "mc", "q": "The net business volume for all cooperatives in the USA amounted to ____ in the year 2000.", "choices": ["$199.7 billion", "$99.7 billion", "$19.9 billion", "None of the above"], "correct": "$99.7 billion", "book": "EFC", "section": "4", "page": "—"}, {"id": 312, "type": "mc", "q": "According to the Exploring Farmer Cooperatives booklet, the success of a farming business depends largely on:", "choices": ["Weather and land costs and soil quality", "Water availability and quality", "Both A and B", "All of the above"], "correct": "All of the above", "book": "EFC", "section": "1", "page": "—"}, {"id": 313, "type": "mc", "q": "Which of the agricultural cooperatives formed prior to 1900 is still serving producers today:", "choices": ["California Wool Growers Association", "California Cattlemen's Association", "Sunsweet Growers, Inc.", "All of the above"], "correct": "California Wool Growers Association", "book": "EFC", "section": "3", "page": "—"}, {"id": 314, "type": "mc", "q": "The first American Cooperative is believed to be the Philadelphia Contributorship for the Insurance of ____ from Loss of Fire, formed in 1752.", "choices": ["Ships", "Houses", "Business", "None of the above"], "correct": "Houses", "book": "EFC", "section": "3", "page": "—"}, {"id": 315, "type": "mc", "q": "In general, agricultural cooperatives are classified according to:", "choices": ["Membership type and business function", "Membership type and geographic area served", "Geographic area served, membership type, and business function", "None of the above"], "correct": "Geographic area served, membership type, and business function", "book": "EFC", "section": "4", "page": "—"}, {"id": 316, "type": "math", "q": "Mr. Goodfarmer received a check for $13,786.20 for 18 steers sold from his feedlot at $0.69 cents per pound. The steers had eaten 78,300 pounds of feed and their feed conversion ratio was 7-1/4 pounds of feed for each pound of gain. What was the average weight of the steers when they were started on feed?", "choices": ["510 pounds", "560 pounds", "610 pounds", "None of the above"], "correct": "510 pounds", "book": "Math", "section": "Applied Problems", "page": "—"}, {"id": 317, "type": "math", "q": "A farmer received a patronage refund check in the amount of $4,064 for the 127 tons of walnuts marketed through the cooperative. Per pound of walnuts, how much were the farmer's savings that year?", "choices": ["1.6 cents per pound", "2.1 cents per pound", "0.8 cents per pound", "None of the above"], "correct": "1.6 cents per pound", "book": "Math", "section": "Applied Problems", "page": "—"}];
+
+const BOOK_NAMES = {
+  "EFC": "Exploring Farmer Cooperatives",
+  "CIA": "Cooperatives in Agriculture",
+  "101": "Cooperatives 101",
+  "Math": "Applied Math Problems"
+};
+const TYPE_NAMES = { tf:"True / False", mc:"Multiple Choice", match:"Matching", math:"Math" };
+
+let state = {
+  mode: 'all',
+  selectedSections: new Set(),
+  selectedTypes: new Set(['tf','mc','match','math']),
+  pool: [],
+  order: [],
+  idx: 0,
+  score: 0,
+  missed: [],   // question objects missed
+  answeredThisQ: false
+};
+
+// ---------- SETUP SCREEN ----------
+function sectionKey(q){ return q.section; }
+function sectionLabel(q){
+  if(q.book === "Math") return "Applied Math Problems";
+  return "Section " + q.section;
+}
+
+function uniqueSections(){
+  const map = new Map();
+  QUESTIONS.forEach(q=>{
+    const k = sectionKey(q);
+    if(!map.has(k)) map.set(k, {key:k, label: sectionLabel(q), count:0});
+    map.get(k).count++;
+  });
+  return Array.from(map.values()).sort((a,b)=>{
+    const an = parseFloat(a.key), bn = parseFloat(b.key);
+    const aNum = !isNaN(an) && /^\d+$/.test(a.key);
+    const bNum = !isNaN(bn) && /^\d+$/.test(b.key);
+    if(aNum && bNum) return an - bn;
+    if(aNum) return -1;
+    if(bNum) return 1;
+    return a.label.localeCompare(b.label);
+  });
+}
+
+function renderSectionPicker(){
+  const list = document.getElementById('sec-list');
+  list.innerHTML = '';
+  uniqueSections().forEach(s=>{
+    const chip = document.createElement('div');
+    chip.className = 'sec-chip';
+    chip.dataset.key = s.key;
+    chip.textContent = s.label + ' (' + s.count + ')';
+    chip.addEventListener('click', ()=>{
+      if(state.selectedSections.has(s.key)){
+        state.selectedSections.delete(s.key);
+        chip.classList.remove('on');
+      } else {
+        state.selectedSections.add(s.key);
+        chip.classList.add('on');
+      }
+      updateCountLine();
+    });
+    list.appendChild(chip);
+  });
+}
+
+function renderTypePicker(){
+  const list = document.getElementById('type-list');
+  list.innerHTML = '';
+  Object.entries(TYPE_NAMES).forEach(([key,label])=>{
+    const chip = document.createElement('div');
+    chip.className = 'type-chip on';
+    chip.dataset.type = key;
+    chip.textContent = label;
+    chip.addEventListener('click', ()=>{
+      if(state.selectedTypes.has(key)){
+        if(state.selectedTypes.size === 1) return; // keep at least one
+        state.selectedTypes.delete(key);
+        chip.classList.remove('on');
+      } else {
+        state.selectedTypes.add(key);
+        chip.classList.add('on');
+      }
+      updateCountLine();
+    });
+    list.appendChild(chip);
+  });
+}
+
+function currentFilteredPool(){
+  return QUESTIONS.filter(q=>{
+    if(!state.selectedTypes.has(q.type)) return false;
+    if(state.mode === 'section'){
+      if(state.selectedSections.size === 0) return false;
+      if(!state.selectedSections.has(sectionKey(q))) return false;
+    }
+    return true;
+  });
+}
+
+function updateCountLine(){
+  const pool = currentFilteredPool();
+  document.getElementById('count-line').innerHTML =
+    '<b>' + pool.length + '</b> question' + (pool.length===1?'':'s') + ' match your current selection.';
+  document.getElementById('start-btn').disabled = pool.length === 0;
+}
+
+document.querySelectorAll('.mode-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    state.mode = btn.dataset.mode;
+    document.getElementById('section-picker').classList.toggle('show', state.mode === 'section');
+    updateCountLine();
+  });
+});
+
+document.getElementById('start-btn').addEventListener('click', ()=>{
+  const pool = currentFilteredPool();
+  if(pool.length === 0) return;
+  beginQuiz(pool);
+});
+
+document.getElementById('restart-btn').addEventListener('click', ()=>{
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('setup-screen').classList.remove('hidden');
+});
+
+document.getElementById('review-missed-btn').addEventListener('click', ()=>{
+  if(state.missed.length === 0) return;
+  document.getElementById('results-screen').classList.add('hidden');
+  beginQuiz(state.missed.slice());
+});
+
+// ---------- QUIZ SCREEN ----------
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function beginQuiz(pool){
+  state.order = shuffle(pool);
+  state.idx = 0;
+  state.score = 0;
+  state.missed = [];
+  document.getElementById('setup-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  state.answeredThisQ = false;
+  const q = state.order[state.idx];
+  document.getElementById('q-position').textContent = 'Question ' + (state.idx+1) + ' of ' + state.order.length;
+  document.getElementById('q-score').textContent = 'Score: ' + state.score + '/' + state.idx;
+  document.getElementById('progress-fill').style.width = ((state.idx)/state.order.length*100) + '%';
+
+  document.getElementById('tag-type').textContent = TYPE_NAMES[q.type];
+  document.getElementById('tag-book').textContent = sectionLabel(q);
+
+  document.getElementById('q-text').textContent = q.q;
+
+  const choicesEl = document.getElementById('choices');
+  choicesEl.innerHTML = '';
+  const letters = ['A','B','C','D','E','F'];
+  // shuffle choice order but keep correct tracked by value, except TF stays True/False order
+  let choiceList = q.choices;
+  if(q.type !== 'tf'){
+    choiceList = shuffle(q.choices);
+  }
+  choiceList.forEach((choice, i)=>{
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + choice + '</span>';
+    div.addEventListener('click', ()=> selectChoice(div, choice, q));
+    choicesEl.appendChild(div);
+  });
+
+  document.getElementById('feedback').classList.remove('show','correct-fb','wrong-fb');
+  document.getElementById('next-btn').classList.remove('show');
+}
+
+function selectChoice(el, choice, q){
+  if(state.answeredThisQ) return;
+  state.answeredThisQ = true;
+
+  const isCorrect = choice === q.correct;
+  const allChoices = document.querySelectorAll('.choice');
+  allChoices.forEach(c=>{
+    c.classList.add('disabled');
+    const text = c.querySelector('span:last-child').textContent;
+    if(text === q.correct) c.classList.add('correct');
+  });
+  if(!isCorrect) el.classList.add('wrong');
+  el.classList.add('selected');
+
+  if(isCorrect){
+    state.score++;
+  } else {
+    state.missed.push(q);
+  }
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show', isCorrect ? 'correct-fb' : 'wrong-fb');
+  document.getElementById('feedback-text').textContent = isCorrect
+    ? 'Correct.'
+    : 'Not quite \u2014 the correct answer is: ' + q.correct;
+  document.getElementById('feedback-src').textContent =
+    'Source: ' + (BOOK_NAMES[q.book] || q.book) + (q.section !== 'Applied Problems' ? (', Section ' + q.section) : '') + (q.page && q.page !== '\u2014' ? (', p. ' + q.page) : '');
+
+  document.getElementById('q-score').textContent = 'Score: ' + state.score + '/' + (state.idx+1);
+  document.getElementById('next-btn').classList.add('show');
+}
+
+document.getElementById('next-btn').addEventListener('click', ()=>{
+  if(state.idx < state.order.length - 1){
+    state.idx++;
+    renderQuestion();
+  } else {
+    showResults();
+  }
+});
+
+// ---------- RESULTS SCREEN ----------
+function showResults(){
+  document.getElementById('quiz-screen').classList.add('hidden');
+  document.getElementById('results-screen').classList.remove('hidden');
+
+  document.getElementById('score-num').textContent = state.score;
+  document.getElementById('score-total').textContent = state.order.length;
+  const pct = Math.round((state.score/state.order.length)*100);
+  document.getElementById('score-pct').textContent = pct + '% correct';
+
+  // missed table
+  const body = document.getElementById('miss-body');
+  body.innerHTML = '';
+  if(state.missed.length === 0){
+    document.getElementById('miss-section').innerHTML =
+      '<h2 class="section-title">Missed Questions</h2><p style="font-size:14px;color:#3f5c47;">None missed \u2014 perfect run.</p>';
+  } else {
+    state.missed.forEach(q=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td><span class="book-pill">' + sectionLabel(q) + '</span></td>' +
+        '<td>' + q.q + '</td>' +
+        '<td>' + q.correct + '</td>';
+      body.appendChild(tr);
+    });
+  }
+
+  // breakdown by section for the questions attempted this run
+  const bySection = new Map();
+  state.order.forEach(q=>{
+    const k = sectionLabel(q);
+    if(!bySection.has(k)) bySection.set(k, {correct:0,total:0});
+    bySection.get(k).total++;
+  });
+  const missedSet = new Set(state.missed.map(q=>q.id));
+  state.order.forEach(q=>{
+    if(!missedSet.has(q.id)){
+      bySection.get(sectionLabel(q)).correct++;
+    }
+  });
+  // account for repeated ids across missed duplicates (retry mode) -- fine for display purposes
+
+  const bd = document.getElementById('breakdown-body');
+  bd.innerHTML = '';
+  Array.from(bySection.entries()).sort((a,b)=>{
+    const an = a[0].match(/\d+/), bn = b[0].match(/\d+/);
+    if(an && bn) return parseInt(an[0]) - parseInt(bn[0]);
+    if(an) return -1;
+    if(bn) return 1;
+    return a[0].localeCompare(b[0]);
+  }).forEach(([label, stat])=>{
+    const row = document.createElement('div');
+    row.className = 'bd-row';
+    const pctW = Math.round((stat.correct/stat.total)*100);
+    row.innerHTML =
+      '<div class="bd-label">' + label + '</div>' +
+      '<div class="bd-bar-track"><div class="bd-bar-fill" style="width:' + pctW + '%;"></div></div>' +
+      '<div class="bd-frac">' + stat.correct + '/' + stat.total + '</div>';
+    bd.appendChild(row);
+  });
+
+  document.getElementById('review-missed-btn').disabled = state.missed.length === 0;
+  document.getElementById('review-missed-btn').style.opacity = state.missed.length === 0 ? 0.5 : 1;
+}
+
+// init
+renderSectionPicker();
+renderTypePicker();
+updateCountLine();
+</script>
+</body>
+</html>
